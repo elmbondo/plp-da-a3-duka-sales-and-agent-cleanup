@@ -28,19 +28,19 @@ def clean_agent_data(txns, agents):
     """
     log = []
     df = txns.copy()
-    log.append(f"Start: {len(df)} transaction rows")
+    log.append(f"Start: {len(df)} rows")
 
     # -- 1. Uniqueness: a txn_id should appear only once --
     before = len(df)
     df = df.drop_duplicates(subset="txn_id", keep="first").reset_index(drop=True)
-    log.append(f"Removed {before - len(df)} duplicate transactions (same txn_id)")
+    log.append(f"Removed {before - len(df)} repeated txn_id rows")
 
     # -- 2. Consistency: one spelling for each transaction type --
     original_type = df["txn_type"]
     df["txn_type"] = df["txn_type"].str.strip().str.lower().map(TXN_TYPE_MAP)
     n_fixed = int((original_type != df["txn_type"]).sum())
     n_unknown_type = int(df["txn_type"].isna().sum())
-    log.append(f"Standardised txn_type on {n_fixed} rows; {n_unknown_type} rows had an unknown type")
+    log.append(f"Standardised txn_type on {n_fixed} rows ({n_unknown_type} unknown)")
 
     # -- 3a. Validity: amounts must be numbers --
     amount_text = df["amount"].astype(str).str.replace(",", "", regex=False)
@@ -52,23 +52,23 @@ def clean_agent_data(txns, agents):
     df["txn_date"] = pd.to_datetime(date_text.str.replace("/", "-", regex=False),
                                     format="%Y-%m-%d", errors="coerce")
     n_bad_dates = int(df["txn_date"].isna().sum())
-    log.append(f"Converted {n_slash} dates written with '/' to ISO format; {n_bad_dates} dates could not be read")
+    log.append(f"Fixed {n_slash} dates written with '/' ({n_bad_dates} unreadable)")
 
     # -- 4. Completeness: flag first, then fill --
     df["amount_imputed"] = df["amount"].isna()
     valid_amounts = df.loc[~df["amount_imputed"], "amount"]
     median_amount = valid_amounts.median()
     df["amount"] = df["amount"].fillna(median_amount)
-    log.append(f"Flagged and filled {int(df['amount_imputed'].sum())} missing or invalid amounts "
-               f"with the median (KES {median_amount:,.2f})")
+    log.append(f"Imputed {int(df['amount_imputed'].sum())} missing or invalid amounts "
+               f"with the median ({median_amount:,.2f})")
 
     # -- 5. Outliers: IQR fences worked out from the real (not filled) amounts --
     q1, q3 = valid_amounts.quantile([0.25, 0.75])
     iqr = q3 - q1
     lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr
     df["is_outlier"] = (df["amount"] < lower) | (df["amount"] > upper)
-    log.append(f"Flagged {int(df['is_outlier'].sum())} outliers outside KES {max(lower, 0):,.0f} "
-               f"to {upper:,.0f} (flagged, not removed)")
+    log.append(f"Flagged {int(df['is_outlier'].sum())} outliers outside "
+               f"{max(lower, 0):,.0f} to {upper:,.0f} (kept)")
 
     # -- 6. Merge with the agent register --
     rows_before_merge = len(df)
@@ -79,8 +79,8 @@ def clean_agent_data(txns, agents):
     merged["county"] = merged["county"].fillna("Unknown")
     merged = merged.drop(columns="_merge")
     n_unknown_agents = int((~merged["agent_known"]).sum())
-    log.append(f"Merged with the agent register: {rows_before_merge} rows before, {len(merged)} after; "
-               f"{n_unknown_agents} transactions have an unknown agent (kept, county = 'Unknown')")
+    log.append(f"Merged: {rows_before_merge} rows in, {len(merged)} out; "
+               f"{n_unknown_agents} unknown agents kept as 'Unknown'")
 
     log.append(f"Finish: {len(merged)} clean rows")
     return merged, log

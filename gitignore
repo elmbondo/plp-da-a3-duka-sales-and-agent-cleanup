@@ -1,0 +1,8 @@
+# Raw data, recreated by generate_data.py
+duka_sales.csv
+agents.csv
+agent_transactions.csv
+
+# Jupyter and Python clutter
+.ipynb_checkpoints/
+__pycache__/
