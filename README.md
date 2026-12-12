@@ -11,11 +11,11 @@ Two client engagements from my first weeks as a junior analyst.
 |---|---|
 | `generate_data.py` | Both dataset generators from the course, unchanged (Duka seed 2026, agent network seed 44) |
 | `duka_sales_exploration.ipynb` | Engagement 1 notebook with the Executive Summary and Tasks 1 to 8 |
-| `excel/duka_branch_summary.xlsx` | SUMIFS table, XLOOKUP region column and a PivotTable |
-| `outputs/premium_online_coast_capital.csv` | Premium online orders from Nairobi and Mombasa |
+| `duka_branch_summary.xlsx` | SUMIFS table, XLOOKUP region column and a PivotTable |
+| `premium_online_coast_capital.csv` | Premium online orders from Nairobi and Mombasa |
 | `cleaning_pipeline.py` | `clean_agent_data(txns, agents)`, which returns the clean data and a log |
 | `agent_cleanup.ipynb` | Engagement 2 notebook: audit, cleaning, merge validation, summaries and the Data Quality Report |
-| `outputs/agent_transactions_clean.csv` | The clean agent transactions |
+| `agent_transactions_clean.csv` | The clean agent transactions |
 | `requirements.txt` | Libraries used |
 
 ## How to run
